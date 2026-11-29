@@ -1,0 +1,203 @@
+{
+  "name": "POP",
+  "longName": "Proof of Proving",
+  "decimals": 8,
+  "aztecVersion": "6.0.0",
+  "stepCircuit": {
+    "circuit": {
+      "url": "artifacts/pow_step/circuit.json",
+      "sha256": "2d485d48f218c549c5910e0bb65b34191a20cf43bbfd86b3284c5698867b977d"
+    },
+    "vk": {
+      "url": "artifacts/pow_step/vk.json",
+      "sha256": "f435520b1a4ca0a6fdc141c29f2c15838e4926435a6691e26fb19945c98719ce"
+    },
+    "vkHash": "0x3025f8bfbddd8511f3262fe0eaa5eac709376da5b081a3ed4e63758931c2abe1",
+    "publicInputs": [
+      "vk_hash",
+      "seed",
+      "i"
+    ],
+    "proofFields": 458
+  },
+  "seed": "poseidon2([0x504f505f53454544 /* \"POP_SEED\" */, header_hash(parent), recipient])",
+  "sponsoredFpcArtifact": {
+    "url": "artifacts/sponsored_fpc/SponsoredFPC.json",
+    "sha256": "a7b23361aab52628615efdf519ddf9a38a8090aac274a05738e0dbaa83bf5536"
+  },
+  "networks": [
+    {
+      "id": "testnet",
+      "label": "Aztec testnet",
+      "nodeUrl": "https://aztec-testnet.drpc.org",
+      "explorerTx": "https://testnet.aztecscan.xyz/tx-effects/",
+      "set": "testnet",
+      "sponsoredFpc": "0x2d8fff82a3b0c15d0a89169e7d8d043e079ab94d52031f1de1e4972ebad169d3",
+      "variants": {
+        "dev": {
+          "address": "0x07e11bff5e2c62e5fcd4880451de59d00fe381911e0afc8f62a60c240a728bca",
+          "classId": "0x036bb0be362990d46770dd3c32409a70bb4a8f29bceb00312241ff48c92a5f8b",
+          "salt": "0x0",
+          "deployer": "0x0",
+          "publicKeys": "none",
+          "initializer": "none",
+          "published": false,
+          "artifact": {
+            "url": "artifacts/testnet/dev/pop-Pop.json",
+            "sha256": "706a0a326866b189994ed4d952fcbee927bbe86006a9eedbfb40f1d0c52f8b5c"
+          },
+          "config": {
+            "url": "artifacts/testnet/dev/config.json",
+            "sha256": "9b5cc523acd3059e91dfac5662a22b8d346bd15a7a176205de2cc1a798445f48"
+          },
+          "params": {
+            "variant": "dev",
+            "TARGET_SPACING": 120,
+            "RETARGET_INTERVAL": 16,
+            "HALVING_INTERVAL": 210,
+            "GENESIS_N": 2,
+            "GENESIS_TS": 1795913148,
+            "INITIAL_SUBSIDY": "5000000000",
+            "DECIMALS": 8,
+            "MAX_INCLUSION_DELAY": 600,
+            "GENESIS_PARENT_HASH": "0x12550e443d0503348efb6ccc59c63273402223a3856b57b1915511452e94dc17",
+            "GENESIS_MESSAGE": "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks"
+          },
+          "genesis": {
+            "height": 0,
+            "parentHash": "8291911739156297916078919807030290314947408382085157286201051673231589956631",
+            "timestamp": "1795913148",
+            "difficultyFp": "131072",
+            "windowStart": "1795913148",
+            "hash": "0x818f36e439ec3fecd7efbdad38c0f28b1d58d63a68392f57232b3fcaef6be70"
+          }
+        },
+        "mainline": {
+          "address": "0x1982aa2ac2bf23be163eeaeba4c1bbd27d3bdbabd8a8e0c1c234a76261553b61",
+          "classId": "0x0bf05d8216fcf6892c2345701aed4e6dba41b2100accc93fdadf9805d576b966",
+          "salt": "0x0",
+          "deployer": "0x0",
+          "publicKeys": "none",
+          "initializer": "none",
+          "published": false,
+          "artifact": {
+            "url": "artifacts/testnet/mainline/pop-Pop.json",
+            "sha256": "94970ef3919c6670e4a864b880f91ea611a0c3b5552de342eb0c45778c54421a"
+          },
+          "config": {
+            "url": "artifacts/testnet/mainline/config.json",
+            "sha256": "9bbc718d4dd350b4296e2599e453c5ea95424a7482a473837eba75dd0faf3fcc"
+          },
+          "params": {
+            "variant": "mainline",
+            "TARGET_SPACING": 600,
+            "RETARGET_INTERVAL": 2016,
+            "HALVING_INTERVAL": 210000,
+            "GENESIS_N": 8,
+            "GENESIS_TS": 1795913148,
+            "INITIAL_SUBSIDY": "5000000000",
+            "DECIMALS": 8,
+            "MAX_INCLUSION_DELAY": 600,
+            "GENESIS_PARENT_HASH": "0x12550e443d0503348efb6ccc59c63273402223a3856b57b1915511452e94dc17",
+            "GENESIS_MESSAGE": "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks"
+          },
+          "genesis": {
+            "height": 0,
+            "parentHash": "8291911739156297916078919807030290314947408382085157286201051673231589956631",
+            "timestamp": "1795913148",
+            "difficultyFp": "524288",
+            "windowStart": "1795913148",
+            "hash": "0x172c495f3826663a855ce53e107a1cba503ea2d3ee7b70eaffab0be0c18241c3"
+          }
+        }
+      }
+    },
+    {
+      "id": "local",
+      "label": "Local network (:8090)",
+      "nodeUrl": "/rpc/local",
+      "explorerTx": "",
+      "set": "",
+      "sponsoredFpc": "",
+      "variants": {
+        "dev": {
+          "address": "0x00d2ca6ce419038c87cbf2dc6c7e53a97a7a1f85b56696636d88f2625f7fc393",
+          "classId": "0x1d00d17b28bad7d6c61e3a4709414a9f0a6fb549f816d8b2e653352e30388f45",
+          "salt": "0x0",
+          "deployer": "0x0",
+          "publicKeys": "none",
+          "initializer": "none",
+          "published": false,
+          "artifact": {
+            "url": "artifacts/dev/pop-Pop.json",
+            "sha256": "eeefe7bbdc9a5b951c9dc8544d818f067332aab05449bc7ebf7a7fea407c88d5"
+          },
+          "config": {
+            "url": "artifacts/dev/config.json",
+            "sha256": "d5a084a974b3c0212f3808ad1c4fa59f94c4c97e9a2a6e2d011181e6bd3fd72f"
+          },
+          "params": {
+            "variant": "dev",
+            "TARGET_SPACING": 120,
+            "RETARGET_INTERVAL": 16,
+            "HALVING_INTERVAL": 210,
+            "GENESIS_N": 2,
+            "GENESIS_TS": 1795912964,
+            "INITIAL_SUBSIDY": "5000000000",
+            "DECIMALS": 8,
+            "MAX_INCLUSION_DELAY": 600,
+            "GENESIS_PARENT_HASH": "0x12550e443d0503348efb6ccc59c63273402223a3856b57b1915511452e94dc17",
+            "GENESIS_MESSAGE": "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks"
+          },
+          "genesis": {
+            "height": 0,
+            "parentHash": "8291911739156297916078919807030290314947408382085157286201051673231589956631",
+            "timestamp": "1795912964",
+            "difficultyFp": "131072",
+            "windowStart": "1795912964",
+            "hash": "0xb8c404c1fddecf511680f549b90da8dacab93bc474dfef19f1682c7f7932f9a"
+          }
+        },
+        "mainline": {
+          "address": "0x0c29645bd0a3be7293cef47295679ed8975a6da4558ecf5c34cd9277e07b8dff",
+          "classId": "0x16d1a8e5622a89c3225b1d6c582c4d6a879d54fda4e6943246c6445e73ac678b",
+          "salt": "0x0",
+          "deployer": "0x0",
+          "publicKeys": "none",
+          "initializer": "none",
+          "published": false,
+          "artifact": {
+            "url": "artifacts/mainline/pop-Pop.json",
+            "sha256": "c521ca39b78ce944697c7adf3f1108b8b6aa783e32244d99c99792eeda863b7f"
+          },
+          "config": {
+            "url": "artifacts/mainline/config.json",
+            "sha256": "83df798a5f3b0fb0be748e1c9eeef71fa68ca9ee69a45cd8e4689f17260f9042"
+          },
+          "params": {
+            "variant": "mainline",
+            "TARGET_SPACING": 600,
+            "RETARGET_INTERVAL": 2016,
+            "HALVING_INTERVAL": 210000,
+            "GENESIS_N": 8,
+            "GENESIS_TS": 1795000000,
+            "INITIAL_SUBSIDY": "5000000000",
+            "DECIMALS": 8,
+            "MAX_INCLUSION_DELAY": 600,
+            "GENESIS_PARENT_HASH": "0x12550e443d0503348efb6ccc59c63273402223a3856b57b1915511452e94dc17",
+            "GENESIS_MESSAGE": "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks"
+          },
+          "genesis": {
+            "height": 0,
+            "parentHash": "8291911739156297916078919807030290314947408382085157286201051673231589956631",
+            "timestamp": "1795000000",
+            "difficultyFp": "524288",
+            "windowStart": "1795000000",
+            "hash": "0x103603de53437f04a502e72a1087f09e6231be2a865aa4fd07c36010e69222dc"
+          }
+        }
+      }
+    }
+  ],
+  "generatedAt": "2026-11-29T12:54:58.188Z"
+}
