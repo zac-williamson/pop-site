@@ -1,0 +1,1 @@
+import{A as s}from"./index-C_9BP1XB.js";import{D as e}from"./account_contract-D9LiAUtG.js";class u extends e{constructor(){super()}getInitializationFunctionAndArgs(){return Promise.resolve({constructorName:"constructor",constructorArgs:[]})}getAuthWitnessProvider(t){return new o}}class o{constructor(){}createAuthWit(t){return Promise.resolve(new s(t,[]))}}export{u as S};

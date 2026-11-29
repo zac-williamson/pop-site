@@ -1,13 +1,13 @@
-# POP (Proof of Proving)
+# POP (Proof of Poseidon)
 
-> POP is a Bitcoin-style proof-of-work token on the Aztec network where the work is zero-knowledge proving. The contract has only private functions and is never published on-chain. Balances and transfers are private. Anyone can mine it, from a browser or a script, with no admin and no permission.
+> POP is a Bitcoin-style proof-of-work token on the Aztec network where the work is a Poseidon2 hash lottery, checked inside a private transaction. The contract has only private functions and is never published on-chain. Balances and transfers are private. Anyone can mine it, from a browser or a script, with no admin and no permission.
 
 ## Facts
 
 - Network: Aztec testnet (node https://aztec-testnet.drpc.org, Aztec 6.0.0). Fees are paid by the sponsor contract 0x2d8fff82a3b0c15d0a89169e7d8d043e079ab94d52031f1de1e4972ebad169d3.
-- Instances: `dev` (120 s target, retarget every 16 blocks, halving every 210) and `mainline` (Bitcoin parameters: 600 s, 2016, 210000, 50 POP, cap 20,999,999.9769). Addresses, artifact URLs and hashes, the step-circuit VK hash and genesis data are in [pop.json](pop.json).
-- Mining block h: prove N+1 chained recursive UltraHonk proofs of the `pow_step` circuit over seed = poseidon2([0x504f505f53454544, header_hash(parent), recipient]). Then send the private `mint(parent_header, proof, recipient)` transaction. N = ceil(difficulty / 2^16).
-- Time per proof: about 4 s with native bb on 16 cores, about 10 s in WASM with 8 threads.
+- Instances: `dev` (120 s target, retarget every 16 blocks, halving every 210) and `mainline` (Bitcoin parameters: 600 s, 2016, 210000, 50 POP, cap 20,999,999.9769). Addresses, artifact URLs and hashes, the PoW rules, the grinder WebAssembly hash and genesis data are in [pop.json](pop.json).
+- Mining block h: pick a recent Aztec block (the work block), seed = poseidon2([0x504f505f53454544, header_hash(parent), recipient, work_block_hash]); find a nonce with poseidon2([0x504f505f504f57, seed, nonce]) < floor(p / D), p = BN254 scalar field modulus, D = the difficulty in the parent header (retargeted). Then send the private `mint(parent_header, work_block_number, nonce, recipient)` transaction. The work block must be at most 600 s older than the transaction's anchor block.
+- Hash rates: about 80,000 H/s per core with the native Rust grinder (`pop-grind`), about 20,000 H/s per WebAssembly thread in a browser. DEV genesis D = 2^24 (16.8M hashes per block on average), MAINLINE genesis D = 2^29.
 - Races: the first mint at a height wins (a duplicate height nullifier rejects the others). Miners restart on the new tip.
 
 ## How an agent mines (non-interactive)
@@ -16,6 +16,7 @@
 git clone <repo> pop && cd pop && npm ci
 export PATH="$PWD/packages/cli/bin:$PATH"
 pop init --json                 # idempotent; keys in ~/.pop/testnet/keys.json (mode 600)
+pop bench --json                # hash rate and expected seconds per block
 pop mine --once --json          # one block; NDJSON progress on stderr, result JSON on stdout
 pop balance --json
 pop send --to 0x... --amount 1.5 --json
