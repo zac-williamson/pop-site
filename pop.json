@@ -1,18 +1,24 @@
 {
   "name": "POP",
-  "longName": "Proof of Poseidon",
+  "longName": "Proof of Privacy",
   "decimals": 8,
   "aztecVersion": "6.0.0",
-  "powVersion": 3,
+  "powVersion": 4,
   "pow": {
     "seed": "poseidon2([0x504f505f53454544 /* \"POP_SEED\" */, header_hash(parent), recipient, work_block_hash])",
-    "ticket": "poseidon2([0x504f505f504f57 /* \"POP_POW\" */, seed, nonce])",
-    "rule": "ticket < floor(p / D), p = BN254 scalar field modulus; expected D hashes per block",
+    "message": "\"POP/pow/v4\" (10 ASCII bytes) || seed (32 bytes, big-endian) || nonce (u64, big-endian): 50 bytes",
+    "ticket": "first 16 bytes of SHA-512(message) as a big-endian 128-bit integer",
+    "rule": "ticket * D < 2^128 (i.e. ticket < ceil(2^128 / D)); expected D hashes per block",
     "workBlock": "a recent Aztec block; the mint proves its header against the anchor block and requires timestamp(work_block) + MAX_WORK_AGE >= timestamp(anchor)",
-    "hash": "Poseidon2 over BN254 (t = 4, barretenberg/Noir parameters), same as poseidon2_hash in Noir",
+    "hash": "SHA-512 (FIPS 180-4), used once; the seed itself is Poseidon2 over BN254 (binding, not the proof of work)",
+    "check": {
+      "seed": "0x1",
+      "nonce": "2",
+      "ticket": "0x14eba4a6812abf48958b01c15105f640"
+    },
     "grinder": {
       "url": "grinder.wasm",
-      "sha256": "9392724dadfcbd505bb3f3328350d4ff325ba1ffb4296b2d09e71c4c2f77612c"
+      "sha256": "fc8420ea8e199c27e52991149e233ba65ad98d37c594f13d6f890b6a24a72d3d"
     },
     "nativeGrinder": "packages/grinder (Rust): scripts/build-grinder.sh, or `pop mine` builds/uses it automatically"
   },
@@ -30,8 +36,8 @@
       "sponsoredFpc": "0x2d8fff82a3b0c15d0a89169e7d8d043e079ab94d52031f1de1e4972ebad169d3",
       "variants": {
         "dev": {
-          "address": "0x1b77becd953bbe136011e9cdf532075a1db3550a3de462444d99c6857a415553",
-          "classId": "0x19d3316c6699c0a09c8282925ad5ea01a04d456264a51648f73e26514839bac4",
+          "address": "0x0b1cfda9e30538a73a2f945a7d10dc2b9c3be886dc19dd4ed586bd9074fb90d0",
+          "classId": "0x18b11050308d59225c9789be961e785289decbd0ab05a49181edc483940698fe",
           "salt": "0x0",
           "deployer": "0x0",
           "publicKeys": "none",
@@ -39,19 +45,19 @@
           "published": false,
           "artifact": {
             "url": "artifacts/testnet/dev/pop-Pop.json",
-            "sha256": "e1f940e8177bc2dc6ae44a5a92199b75bac0e3c4141f8b57555c2ca03ff6169f"
+            "sha256": "e493b3cb0ab6ac76e3a4a9a3996db3f3d84ee8b8237b2de78fa4c760a2d94625"
           },
           "config": {
             "url": "artifacts/testnet/dev/config.json",
-            "sha256": "6557308729d014b1de42f316983839801d24eeae0d01f0a24de538a19836d74c"
+            "sha256": "48d75d976b3c974125409c30bd52710728400d2bd4aecfc13aa993fad15dc475"
           },
           "params": {
             "variant": "dev",
             "TARGET_SPACING": 120,
             "RETARGET_INTERVAL": 16,
             "HALVING_INTERVAL": 210,
-            "GENESIS_D": 16777216,
-            "GENESIS_TS": 1795980396,
+            "GENESIS_D": 2147483648,
+            "GENESIS_TS": 1795992132,
             "INITIAL_SUBSIDY": "5000000000",
             "DECIMALS": 8,
             "MAX_INCLUSION_DELAY": 600,
@@ -62,16 +68,16 @@
           "genesis": {
             "height": 0,
             "parentHash": "8291911739156297916078919807030290314947408382085157286201051673231589956631",
-            "timestamp": "1795980396",
-            "difficulty": "16777216",
-            "windowStart": "1795980396",
+            "timestamp": "1795992132",
+            "difficulty": "2147483648",
+            "windowStart": "1795992132",
             "nonce": "0",
-            "hash": "0x1732090b648757c39d44c841afe9145908594fa0ccb83f0676eaa75ab2fbd86"
+            "hash": "0x1338bda98be464a0012b3daee8345fa6b4db9100c352b4b66c74e25d9726523f"
           }
         },
         "mainline": {
-          "address": "0x0e15712e44b5b4d831fa0e8cc026c4eb68ad47d5ba3a948308a1276f69a17186",
-          "classId": "0x1ade8f66551450ddd632204f3666488ec8b8cab6ec1c66a973be1bb9ccfe5531",
+          "address": "0x05a8daf6ed14d4f46467c76a1715fda277f4d1f2508fa2a51a2df2bad46220fc",
+          "classId": "0x0d7bab911a0d7b5dec419c92d38a9bf2c4eb6df3dfb0161866c66428cc032d4e",
           "salt": "0x0",
           "deployer": "0x0",
           "publicKeys": "none",
@@ -79,19 +85,19 @@
           "published": false,
           "artifact": {
             "url": "artifacts/testnet/mainline/pop-Pop.json",
-            "sha256": "097995e76873013049605cdab07c8fcd382a1e34d02570f82104fa93c1468f88"
+            "sha256": "f9c57809ba05db7618b324a7b78be41b2902f8a494a184519018b8d0235bf319"
           },
           "config": {
             "url": "artifacts/testnet/mainline/config.json",
-            "sha256": "dab710401c52fbe3f8565d5d1740d7aea5cf03edc75315ae761e802cb32264e6"
+            "sha256": "7095a5e3be525c17c4552503b6895d809fff8b6fb9099897f04bb2187fe81a2e"
           },
           "params": {
             "variant": "mainline",
             "TARGET_SPACING": 600,
             "RETARGET_INTERVAL": 2016,
             "HALVING_INTERVAL": 210000,
-            "GENESIS_D": 536870912,
-            "GENESIS_TS": 1795980396,
+            "GENESIS_D": 12884901888,
+            "GENESIS_TS": 1795992132,
             "INITIAL_SUBSIDY": "5000000000",
             "DECIMALS": 8,
             "MAX_INCLUSION_DELAY": 600,
@@ -102,11 +108,11 @@
           "genesis": {
             "height": 0,
             "parentHash": "8291911739156297916078919807030290314947408382085157286201051673231589956631",
-            "timestamp": "1795980396",
-            "difficulty": "536870912",
-            "windowStart": "1795980396",
+            "timestamp": "1795992132",
+            "difficulty": "12884901888",
+            "windowStart": "1795992132",
             "nonce": "0",
-            "hash": "0x2833e4bded46910237ce6030b1622711c7877fc8f1bb9cfbf0a5081ae14b3e7"
+            "hash": "0x1ebf7c5dcfff96643540f5c3208ebfb229474e30b796659172df9778ff59f9df"
           }
         }
       }
@@ -120,8 +126,8 @@
       "sponsoredFpc": "",
       "variants": {
         "dev": {
-          "address": "0x215b3b9cebad0155522a247e28dfb783708ac61b4864a9b66a4a088e02dbcf5e",
-          "classId": "0x155e88f435009ccd35274d805d455ff9955b12eda61069c0c3e1c79e8a7b741a",
+          "address": "0x2aabb0cc26a4a9a07b8611dfecdeeb5b5f50c52eb74f1a57fba76d0f444621ba",
+          "classId": "0x09910506650233b17770738d67aa1ac94ffe3328c5b295be180436f31abee6eb",
           "salt": "0x0",
           "deployer": "0x0",
           "publicKeys": "none",
@@ -129,19 +135,19 @@
           "published": false,
           "artifact": {
             "url": "artifacts/dev/pop-Pop.json",
-            "sha256": "520c52c8629daea90ee62bbdebacc587e0655ca384a04fa6dbc51ae86d18ee56"
+            "sha256": "bbae5b8b21af161a2964f16c77088435ac5ae4c17c63d0ea150e1deb72d6d489"
           },
           "config": {
             "url": "artifacts/dev/config.json",
-            "sha256": "351bc59d2d561616076cfd30f273c72fa120e157d704ec2fb468d60585e9dd30"
+            "sha256": "bdee1317d7ff3cc6ce76c6aab18fd371368cb7dd26c0c05ed7446564520ff19a"
           },
           "params": {
             "variant": "dev",
             "TARGET_SPACING": 120,
             "RETARGET_INTERVAL": 16,
             "HALVING_INTERVAL": 210,
-            "GENESIS_D": 16777216,
-            "GENESIS_TS": 1795980227,
+            "GENESIS_D": 2147483648,
+            "GENESIS_TS": 1795991957,
             "INITIAL_SUBSIDY": "5000000000",
             "DECIMALS": 8,
             "MAX_INCLUSION_DELAY": 600,
@@ -152,16 +158,16 @@
           "genesis": {
             "height": 0,
             "parentHash": "8291911739156297916078919807030290314947408382085157286201051673231589956631",
-            "timestamp": "1795980227",
-            "difficulty": "16777216",
-            "windowStart": "1795980227",
+            "timestamp": "1795991957",
+            "difficulty": "2147483648",
+            "windowStart": "1795991957",
             "nonce": "0",
-            "hash": "0xb29ae06d94eb7a6ab8b78c5059d3cb27675b0e2d06d6def3d6f697cedd63320"
+            "hash": "0x13a93ef83473849c7edb19b28a6327256ac29131331af125797b98bf2e6a0776"
           }
         },
         "mainline": {
-          "address": "0x1f9be8d4e55df72716f4b1be6b019911109c6bec3a4049434c1bc29cf46297b1",
-          "classId": "0x2fa7c95aba2756919605c78e98cf3618db947ab5afa0f8d1d311099ecacc0cb7",
+          "address": "0x02295c2c9ef5623f58eb6916b90bdc92f19b53410a5ee0b8152772554c7fc056",
+          "classId": "0x28e37f6d4172deacd2e647520a72e8495ae8231ec5cfca3fd918c653ba0a1873",
           "salt": "0x0",
           "deployer": "0x0",
           "publicKeys": "none",
@@ -169,18 +175,18 @@
           "published": false,
           "artifact": {
             "url": "artifacts/mainline/pop-Pop.json",
-            "sha256": "66965b5c922f8ffe0fd40dbb065a456a0d0823c8fccbbda1cd9de08b83702442"
+            "sha256": "c08e5234f033f82bd728e66fcffcd2d86d524740e0f63efe1743acfe0bade7bf"
           },
           "config": {
             "url": "artifacts/mainline/config.json",
-            "sha256": "2327ba1d3f6936c7e9cb8628acfa63baef557b503fec0ebf351990958cf562e9"
+            "sha256": "2385f52df9f2363f8ae46ed727ad1c40e6ea58716b2098f68e7204ca50eb6bff"
           },
           "params": {
             "variant": "mainline",
             "TARGET_SPACING": 600,
             "RETARGET_INTERVAL": 2016,
             "HALVING_INTERVAL": 210000,
-            "GENESIS_D": 536870912,
+            "GENESIS_D": 12884901888,
             "GENESIS_TS": 1795000000,
             "INITIAL_SUBSIDY": "5000000000",
             "DECIMALS": 8,
@@ -193,14 +199,14 @@
             "height": 0,
             "parentHash": "8291911739156297916078919807030290314947408382085157286201051673231589956631",
             "timestamp": "1795000000",
-            "difficulty": "536870912",
+            "difficulty": "12884901888",
             "windowStart": "1795000000",
             "nonce": "0",
-            "hash": "0x222600b1ed67374fa79f0efebe51b540b12e32f2191c03d4ce3cc0f28b103b7"
+            "hash": "0x1c7f76e62476013e746780af85b44748691250fcba16603cbbdb97257b9cb2bd"
           }
         }
       }
     }
   ],
-  "generatedAt": "2026-11-29T19:42:03.036Z"
+  "generatedAt": "2026-11-29T23:11:22.946Z"
 }
