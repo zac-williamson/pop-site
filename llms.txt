@@ -1,11 +1,13 @@
-# POP (Proof of Privacy)
+# NullCoin (NULL)
 
-> POP is a Bitcoin-style proof-of-work token on the Aztec network where the work is a SHA-512 hash lottery, checked inside a private transaction. The contract has only private functions and is never published on-chain. Balances and transfers are private. Anyone can mine it, from a browser or a script, with no admin and no permission.
+> NullCoin is a Bitcoin-style proof-of-work token on the Aztec network where the work is a SHA-512 hash lottery, checked inside a private transaction. The contract has only private functions and is never published on-chain. Balances and transfers are private. Anyone can mine it, from a browser or a script, with no admin and no permission.
 
 ## Facts
 
+- Name: NullCoin, ticker NULL. The on-chain symbol() still returns "POP" (the working name) until the next deployment; domain tags and the `pop` CLI keep the POP prefix.
+
 - Network: Aztec testnet (node https://aztec-testnet.drpc.org, Aztec 6.0.0). Fees are paid by the sponsor contract 0x2d8fff82a3b0c15d0a89169e7d8d043e079ab94d52031f1de1e4972ebad169d3.
-- Instances: `dev` (120 s target, retarget every 16 blocks, halving every 210) and `mainline` (Bitcoin parameters: 600 s, 2016, 210000, 50 POP, cap 20,999,999.9769). Addresses, artifact URLs and hashes, the PoW rules, the grinder WebAssembly hash and genesis data are in [pop.json](pop.json).
+- Instances: `dev` (120 s target, retarget every 16 blocks, halving every 210) and `mainline` (Bitcoin parameters: 600 s, 2016, 210000, 50 NULL, cap 20,999,999.9769). Addresses, artifact URLs and hashes, the PoW rules, the grinder WebAssembly hash and genesis data are in [pop.json](pop.json).
 - Mining block h: pick a recent Aztec block (the work block), seed = poseidon2([0x504f505f53454544, header_hash(parent), recipient, work_block_hash]); find a nonce whose ticket = first 16 bytes of SHA-512("POP/pow/v4" || seed (32 bytes BE) || nonce (8 bytes BE)) satisfies ticket * D < 2^128, D = the difficulty in the parent header (retargeted). Then send the private `mint(parent_header, work_block_number, nonce, recipient)` transaction. The work block must be at most 600 s older than the transaction's anchor block.
 - Hash rates: about 3.4 MH/s per core with the native Rust grinder (`pop-grind`), about 2 MH/s per WebAssembly thread in a browser. DEV genesis D = 2^31 (2.1 billion hashes per block on average), MAINLINE genesis D = 3·2^32.
 - Races: the first mint at a height wins (a duplicate height nullifier rejects the others). Miners restart on the new tip.
