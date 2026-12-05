@@ -1,35 +1,39 @@
-# NullCoin (NULL)
+# POP (Proof of Privacy)
 
-> NullCoin is a Bitcoin-style proof-of-work token on the Aztec network where the work is a SHA-512 hash lottery, checked inside a private transaction. The contract has only private functions and is never published on-chain. Balances and transfers are private. Anyone can mine it, from a browser or a script, with no admin and no permission.
+> POP is a Bitcoin-style proof-of-work token on the Aztec network. The work is a SHA-512 hash lottery that a private transaction checks. The contract has only private functions and is never published on-chain. Balances and transfers are private. Anyone can mine it, from a browser or from a script, with no admin and no permission.
 
 ## Facts
 
-- Name: NullCoin, ticker NULL. The on-chain symbol() still returns "POP" (the working name) until the next deployment; domain tags and the `pop` CLI keep the POP prefix.
+- Network: the Aztec testnet (node https://aztec-testnet.drpc.org). POP is built with Aztec 6.0.0. Fees are paid by the sponsor contract 0x2d8fff82a3b0c15d0a89169e7d8d043e079ab94d52031f1de1e4972ebad169d3, so mining needs no funds.
+- Instances: `dev` (120 s blocks, ASERT difficulty with a 1-hour half-life, halving every 210) and `mainline` (Bitcoin's issuance and 600 s blocks: 50 POP, halving every 210,000, cap 20,999,999.9769; ASERT half-life 1 day). Addresses, artifact URLs and hashes, the proof-of-work rules, download hashes and genesis data are in [pop.json](https://zac-williamson.github.io/pop-site/pop.json).
+- Mining block h: take a recent Aztec block (the work block) and compute seed = poseidon2([0x504f505f53454544 /* "POP_SEED" */, header_hash(parent), rcpt, work_block_hash]), where rcpt = poseidon2([0x504f505f52435054 /* "POP_RCPT" */, recipient, salt]) with a secret random salt per mint. Find a nonce whose ticket, the first 16 bytes of SHA-512("POP/pow/v4" || seed (32 bytes, big-endian) || nonce (8 bytes, big-endian)), satisfies ticket * D < 2^128, where D is the difficulty for height h. Then send the private `mint` transaction. The work block must be at most 600 s older than the transaction's anchor block.
+- Hash rates: about 3.4 MH/s per core with the native miner (`pop-grind`), about 2 MH/s per WebAssembly thread in a browser.
+- Races: the first mint at a height wins. A duplicate height nullifier rejects the others, and miners restart on the new tip.
+- Notes: balances are private notes. A note's details are encrypted to its owner's receive key with ML-KEM-768 (post-quantum) and AES-256-GCM and posted with the transaction; no elliptic-curve key exchange is used. Receive addresses start with `popr` (about 1,700 characters; `pop address --receive`). A wallet finds its notes by scanning the contract's logs (`pop balance`).
+- Fees elsewhere: on networks without a sponsor, `--fee private` pays from a private balance in PqFPC, POP's private fee-paying contract, funded by an L1 Fee Juice deposit (`pop fees deposit`, then `pop fees claim`). The website's Wallet page offers the same private fees (built-in wallet or Nulo), funded from an L1 wallet in the browser.
 
-- Network: Aztec testnet (node https://aztec-testnet.drpc.org, Aztec 6.0.0). Fees are paid by the sponsor contract 0x2d8fff82a3b0c15d0a89169e7d8d043e079ab94d52031f1de1e4972ebad169d3.
-- Instances: `dev` (120 s target, retarget every 16 blocks, halving every 210) and `mainline` (Bitcoin parameters: 600 s, 2016, 210000, 50 NULL, cap 20,999,999.9769). Addresses, artifact URLs and hashes, the PoW rules, the grinder WebAssembly hash and genesis data are in [pop.json](pop.json).
-- Mining block h: pick a recent Aztec block (the work block), seed = poseidon2([0x504f505f53454544, header_hash(parent), recipient, work_block_hash]); find a nonce whose ticket = first 16 bytes of SHA-512("POP/pow/v4" || seed (32 bytes BE) || nonce (8 bytes BE)) satisfies ticket * D < 2^128, D = the difficulty in the parent header (retargeted). Then send the private `mint(parent_header, work_block_number, nonce, recipient)` transaction. The work block must be at most 600 s older than the transaction's anchor block.
-- Hash rates: about 3.4 MH/s per core with the native Rust grinder (`pop-grind`), about 2 MH/s per WebAssembly thread in a browser. DEV genesis D = 2^31 (2.1 billion hashes per block on average), MAINLINE genesis D = 3·2^32.
-- Races: the first mint at a height wins (a duplicate height nullifier rejects the others). Miners restart on the new tip.
+## How an AI agent mines
 
-## How an agent mines (non-interactive)
+Full instructions: [agents.md](https://zac-williamson.github.io/pop-site/agents.md). In short, on Linux or macOS with Node.js 22+:
 
 ```
-git clone <repo> pop && cd pop && npm ci
-export PATH="$PWD/packages/cli/bin:$PATH"
+curl -fsSL https://zac-williamson.github.io/pop-site/install.sh | sh -s -- --cli
+export PATH="$HOME/.pop/bin:$PATH"
+pop doctor --json               # checks the install, the node, the account and fees
 pop init --json                 # idempotent; keys in ~/.pop/testnet/keys.json (mode 600)
-pop bench --json                # hash rate and expected seconds per block
-pop mine --once --json          # one block; NDJSON progress on stderr, result JSON on stdout
-pop balance --json
-pop send --to 0x... --amount 1.5 --json
+pop mine --once --json          # one block; NDJSON progress on stderr, the result JSON on stdout
+pop balance --json              # imports notes received since the last scan
+pop address --receive           # your receive address, for people who pay you
+pop send --to <popr… or a file holding it> --amount 1 --json
 ```
 
-Exit codes: 0 ok, 1 error, 2 usage, 3 node unreachable, 4 race lost, 5 insufficient balance, 6 not initialized. Full contract: AGENTS.md in the repository.
+Exit codes: 0 ok, 1 error, 2 usage, 3 node unreachable, 4 race lost, 5 insufficient balance, 6 not initialized.
 
 ## Pages
 
-- [Home](./#/): live chain stats
-- [Mine](./#/mine): browser miner (built-in wallet or the Nulo extension)
-- [Wallet](./#/wallet): balance, send, receive
-- [Explorer](./#/explorer): header chain, verified client-side
-- [Docs](./#/docs): how it works
+- [Home](https://zac-williamson.github.io/pop-site/#/): live chain stats
+- [Mine](https://zac-williamson.github.io/pop-site/#/mine): mine in the browser, with WebAssembly or the native miner (`pop-grind serve`), and the built-in wallet or the Nulo extension
+- [Wallet](https://zac-williamson.github.io/pop-site/#/wallet): balance, send, receive
+- [Explorer](https://zac-williamson.github.io/pop-site/#/explorer): the header chain, verified in the browser
+- [Docs](https://zac-williamson.github.io/pop-site/#/docs): how POP works, downloads
+- [install.sh](https://zac-williamson.github.io/pop-site/install.sh): installs `pop-grind` (and with `--cli`, the `pop` CLI) into ~/.pop
